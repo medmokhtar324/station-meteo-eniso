@@ -1,0 +1,16 @@
+# Identifiants (ne jamais publier)
+secrets.h
+*.env
+.env
+
+# Arduino / PlatformIO
+build/
+.pio/
+.vscode/
+
+# Système
+.DS_Store
+Thumbs.db
+~$*.pptx
+node_modules/
+__pycache__/

@@ -1,0 +1,1814 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_INFLUXDB",
+      "label": "InfluxDB (station)",
+      "description": "Source InfluxDB Cloud en SQL",
+      "type": "datasource",
+      "pluginId": "influxdb",
+      "pluginName": "InfluxDB"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "influxdb",
+      "name": "InfluxDB",
+      "version": "1.0.0"
+    }
+  ],
+  "title": "Station météo ENISo",
+  "uid": "station-meteo-eniso",
+  "tags": [
+    "meteo",
+    "esp32",
+    "esim"
+  ],
+  "timezone": "browser",
+  "refresh": "1m",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "schemaVersion": 39,
+  "version": 2,
+  "editable": true,
+  "graphTooltip": 1,
+  "fiscalYearStartMonth": 0,
+  "templating": {
+    "list": [
+      {
+        "name": "station",
+        "label": "Station",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS_INFLUXDB}"
+        },
+        "query": "SELECT DISTINCT station FROM meteo WHERE time > now() - INTERVAL '7 days' ORDER BY station",
+        "definition": "SELECT DISTINCT station FROM meteo",
+        "refresh": 2,
+        "multi": false,
+        "includeAll": false,
+        "sort": 1,
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style=\"display:flex;align-items:center;justify-content:space-between;height:100%;padding:10px 22px;border-radius:10px;background:linear-gradient(90deg,#0b3d91 0%,#1f60c4 45%,#6e3bb8 100%);color:#fff;font-family:Inter,Helvetica,Arial,sans-serif\">\n<div><div style=\"font-size:26px;font-weight:700;letter-spacing:.3px\">🌦️ Station météo ENISo</div>\n<div style=\"font-size:14px;opacity:.85;margin-top:2px\">Réseau de stations météo DIY · Température · Humidité · Particules fines</div></div>\n<div style=\"text-align:right;font-size:13px;opacity:.9;line-height:1.6\">ESP32 · DHT22 · SPS30 · DS3231<br/>Mesure toutes les 60 s · InfluxDB Cloud</div></div>"
+      },
+      "datasource": null,
+      "id": 1
+    },
+    {
+      "type": "row",
+      "title": "Maintenant — ${station}",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 2,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Température",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5794F2",
+                "value": null
+              },
+              {
+                "color": "#8AB8FF",
+                "value": 10
+              },
+              {
+                "color": "#73BF69",
+                "value": 18
+              },
+              {
+                "color": "#FF9830",
+                "value": 27
+              },
+              {
+                "color": "#F2495C",
+                "value": 33
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(temperature) AS \"Température\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 3,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Humidité",
+      "description": "",
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "humidity",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF9830",
+                "value": null
+              },
+              {
+                "color": "#73BF69",
+                "value": 30
+              },
+              {
+                "color": "#5794F2",
+                "value": 70
+              },
+              {
+                "color": "#1F60C4",
+                "value": 90
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(humidite) AS \"Humidité\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 4,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Point de rosée",
+      "description": "Température à laquelle l'air devient saturé (formule de Magnus). Proche de la température = risque de brouillard/condensation.",
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8AB8FF",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, 243.12*(ln(avg(humidite)/100) + 17.62*avg(temperature)/(243.12+avg(temperature)))/(17.62-(ln(avg(humidite)/100) + 17.62*avg(temperature)/(243.12+avg(temperature)))) AS \"Point de rosée\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 5,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "PM2.5",
+      "description": "Seuil OMS 2021 : 15 µg/m³ (moyenne 24 h).",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "conμgm3",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 15
+              },
+              {
+                "color": "#FF9830",
+                "value": 35
+              },
+              {
+                "color": "#F2495C",
+                "value": 55
+              },
+              {
+                "color": "#B877D9",
+                "value": 150
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(pm2_5) AS \"PM2.5\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 6,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "PM10",
+      "description": "Seuil OMS 2021 : 45 µg/m³ (moyenne 24 h).",
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "conμgm3",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 45
+              },
+              {
+                "color": "#FF9830",
+                "value": 100
+              },
+              {
+                "color": "#F2495C",
+                "value": 150
+              },
+              {
+                "color": "#B877D9",
+                "value": 250
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(pm10) AS \"PM10\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 7,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Qualité de l'air",
+      "description": "Calculée sur la dernière valeur PM2.5.",
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "conμgm3",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 15
+              },
+              {
+                "color": "#FF9830",
+                "value": 35
+              },
+              {
+                "color": "#F2495C",
+                "value": 55
+              },
+              {
+                "color": "#B877D9",
+                "value": 150
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": 0,
+                "to": 15,
+                "result": {
+                  "text": "Bonne",
+                  "color": "#73BF69",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 15,
+                "to": 35,
+                "result": {
+                  "text": "Moyenne",
+                  "color": "#FADE2A",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 35,
+                "to": 55,
+                "result": {
+                  "text": "Mauvaise",
+                  "color": "#FF9830",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 55,
+                "to": 150,
+                "result": {
+                  "text": "Très mauvaise",
+                  "color": "#F2495C",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 150,
+                "to": 1000000,
+                "result": {
+                  "text": "Dangereuse",
+                  "color": "#B877D9",
+                  "index": 4
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(pm2_5) AS \"Qualité\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 8,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Synthèse de la période",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 9,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Température min",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5794F2",
+                "value": null
+              },
+              {
+                "color": "#8AB8FF",
+                "value": 10
+              },
+              {
+                "color": "#73BF69",
+                "value": 18
+              },
+              {
+                "color": "#FF9830",
+                "value": 27
+              },
+              {
+                "color": "#F2495C",
+                "value": 33
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "min"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(temperature) AS \"Min\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 10,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Température max",
+      "description": "",
+      "gridPos": {
+        "x": 4,
+        "y": 11,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5794F2",
+                "value": null
+              },
+              {
+                "color": "#8AB8FF",
+                "value": 10
+              },
+              {
+                "color": "#73BF69",
+                "value": 18
+              },
+              {
+                "color": "#FF9830",
+                "value": 27
+              },
+              {
+                "color": "#F2495C",
+                "value": 33
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "max"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(temperature) AS \"Max\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 11,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Humidité moyenne",
+      "description": "",
+      "gridPos": {
+        "x": 8,
+        "y": 11,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "humidity",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF9830",
+                "value": null
+              },
+              {
+                "color": "#73BF69",
+                "value": 30
+              },
+              {
+                "color": "#5794F2",
+                "value": 70
+              },
+              {
+                "color": "#1F60C4",
+                "value": 90
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(humidite) AS \"Moy\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 12,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "PM2.5 moyen",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "conμgm3",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 15
+              },
+              {
+                "color": "#FF9830",
+                "value": 35
+              },
+              {
+                "color": "#F2495C",
+                "value": 55
+              },
+              {
+                "color": "#B877D9",
+                "value": 150
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(pm2_5) AS \"Moy\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 13,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Signal Wi-Fi",
+      "description": "> -65 excellent · -65 à -75 bon · -75 à -85 faible · < -85 instable",
+      "gridPos": {
+        "x": 16,
+        "y": 11,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#F2495C",
+                "value": null
+              },
+              {
+                "color": "#FF9830",
+                "value": -85
+              },
+              {
+                "color": "#FADE2A",
+                "value": -75
+              },
+              {
+                "color": "#73BF69",
+                "value": -65
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(rssi) AS \"RSSI\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 14,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "État de la station",
+      "description": "En ligne si une mesure est arrivée dans les 3 dernières minutes.",
+      "gridPos": {
+        "x": 20,
+        "y": 11,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": 0,
+                "to": 180,
+                "result": {
+                  "text": "● En ligne",
+                  "color": "#73BF69",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 180,
+                "to": 1000000000000.0,
+                "result": {
+                  "text": "● Hors ligne",
+                  "color": "#F2495C",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "● Hors ligne",
+                  "color": "#F2495C",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_part('epoch', now()) - date_part('epoch', max(time)) AS \"Dernière mesure\" FROM meteo WHERE station = '${station}' AND time > now() - INTERVAL '7 days'",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 15,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Évolution",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 16,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "🌡️ Température & point de rosée",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 25,
+            "gradientMode": "scheme",
+            "showPoints": "never",
+            "spanNulls": 600000,
+            "axisBorderShow": false,
+            "axisGridShow": true
+          },
+          "unit": "celsius",
+          "decimals": 1,
+          "color": {
+            "mode": "continuous-BlYlRd"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Point de rosée"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8AB8FF"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(temperature) AS \"Température\", 243.12*(ln(avg(humidite)/100) + 17.62*avg(temperature)/(243.12+avg(temperature)))/(17.62-(ln(avg(humidite)/100) + 17.62*avg(temperature)/(243.12+avg(temperature)))) AS \"Point de rosée\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 17,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "💧 Humidité relative",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 30,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": 600000,
+            "axisBorderShow": false,
+            "axisGridShow": true
+          },
+          "unit": "humidity",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(humidite) AS \"Humidité\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 18,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "🌫️ Particules fines",
+      "description": "Zone jaune : au-dessus du seuil OMS PM2.5 (15 µg/m³).",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 16,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": 600000,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "unit": "conμgm3",
+          "decimals": 1,
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "rgba(250,222,42,0.08)",
+                "value": 15
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PM1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PM2.5"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FADE2A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PM4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PM10"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(pm1_0) AS \"PM1\", avg(pm2_5) AS \"PM2.5\", avg(pm4_0) AS \"PM4\", avg(pm10) AS \"PM10\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 19,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Niveaux actuels",
+      "gridPos": {
+        "x": 16,
+        "y": 25,
+        "w": 8,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "conμgm3",
+          "decimals": 1,
+          "min": 0,
+          "max": 75,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 15
+              },
+              {
+                "color": "#FF9830",
+                "value": 35
+              },
+              {
+                "color": "#F2495C",
+                "value": 55
+              },
+              {
+                "color": "#B877D9",
+                "value": 150
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "top",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "maxVizHeight": 40,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT date_bin(INTERVAL '${__interval_ms} milliseconds', time) AS time, avg(pm1_0) AS \"PM1\", avg(pm2_5) AS \"PM2.5\", avg(pm4_0) AS \"PM4\", avg(pm10) AS \"PM10\" FROM meteo WHERE $__timeFilter(time) AND station = '${station}' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 20,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Réseau de stations",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 21,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Dernières valeurs de toutes les stations",
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Température"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#5794F2",
+                      "value": null
+                    },
+                    {
+                      "color": "#8AB8FF",
+                      "value": 10
+                    },
+                    {
+                      "color": "#73BF69",
+                      "value": 18
+                    },
+                    {
+                      "color": "#FF9830",
+                      "value": 27
+                    },
+                    {
+                      "color": "#F2495C",
+                      "value": 33
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Humidité"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "humidity"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PM2.5"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "conμgm3"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#73BF69",
+                      "value": null
+                    },
+                    {
+                      "color": "#FADE2A",
+                      "value": 15
+                    },
+                    {
+                      "color": "#FF9830",
+                      "value": 35
+                    },
+                    {
+                      "color": "#F2495C",
+                      "value": 55
+                    },
+                    {
+                      "color": "#B877D9",
+                      "value": 150
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PM10"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "conμgm3"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#73BF69",
+                      "value": null
+                    },
+                    {
+                      "color": "#FADE2A",
+                      "value": 45
+                    },
+                    {
+                      "color": "#FF9830",
+                      "value": 100
+                    },
+                    {
+                      "color": "#F2495C",
+                      "value": 150
+                    },
+                    {
+                      "color": "#B877D9",
+                      "value": 250
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Wi-Fi"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dBm"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dernière mesure"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "rawSql": "SELECT station AS \"Station\", max(time) AS \"Dernière mesure\", last_value(temperature ORDER BY time) AS \"Température\", last_value(humidite ORDER BY time) AS \"Humidité\", last_value(pm2_5 ORDER BY time) AS \"PM2.5\", last_value(pm10 ORDER BY time) AS \"PM10\", last_value(rssi ORDER BY time) AS \"Wi-Fi\" FROM meteo WHERE time > now() - INTERVAL '1 day' GROUP BY station ORDER BY station",
+          "format": "table",
+          "editorMode": "code",
+          "dataset": "iox",
+          "table": "meteo"
+        }
+      ],
+      "id": 22,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      }
+    }
+  ],
+  "description": "ESP32 + DHT22 + SPS30 + DS3231 — InfluxDB Cloud Serverless (SQL)"
+}
