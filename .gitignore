@@ -2,6 +2,8 @@
 secrets.h
 *.env
 .env
+docs/rapport/
+presentations/
 
 # Arduino / PlatformIO
 build/
